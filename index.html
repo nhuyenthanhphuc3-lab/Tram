@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gửi TRÂM </title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #351047 0%, #120018 42%, #030006 100%);
+      color: white;
+    }
+
+    .ticker {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      z-index: 20;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 79, 164, 0.16);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 30px rgba(255, 54, 155, 0.18);
+    }
+
+    .ticker span {
+      white-space: nowrap;
+      display: inline-block;
+      padding-left: 100%;
+      font-size: clamp(16px, 4vw, 26px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff4fb;
+      text-shadow: 0 0 12px #ff49b6, 0 0 24px #ff74cc;
+      animation: runText 18s linear infinite;
+    }
+
+    @keyframes runText {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .page {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding-top: 60px;
+      perspective: 900px;
+      position: relative;
+    }
+
+    .soft-light {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: rgba(255, 51, 153, 0.18);
+      filter: blur(60px);
+      animation: pulseLight 3.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseLight {
+      0%, 100% { transform: scale(0.9); opacity: 0.55; }
+      50% { transform: scale(1.15); opacity: 0.9; }
+    }
+
+    #heart3d {
+      position: relative;
+      width: min(86vw, 620px);
+      height: min(76vw, 560px);
+      transform-style: preserve-3d;
+      animation: rotateHeart 12s linear infinite;
+      filter: drop-shadow(0 0 24px rgba(255, 69, 166, 0.75));
+    }
+
+    @keyframes rotateHeart {
+      0% { transform: rotateX(13deg) rotateY(0deg) rotateZ(-2deg); }
+      100% { transform: rotateX(13deg) rotateY(360deg) rotateZ(-2deg); }
+    }
+
+    .thu {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-weight: 900;
+      font-size: 10px;
+      color: #ffd6ec;
+      text-shadow: 0 0 5px #ff2f9f, 0 0 10px #ff58b7, 0 0 18px #ff8bd0;
+      transform-style: preserve-3d;
+      opacity: 0;
+      animation: flyIn 2.8s cubic-bezier(.17,.67,.31,1.23) forwards, sparkle 2.5s ease-in-out infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes flyIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--sx), var(--sy), var(--sz)) rotateX(160deg) rotateY(90deg) scale(0.2);
+      }
+      72% { opacity: 1; }
+      100% {
+        opacity: 1;
+        transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+      }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.75); }
+    }
+
+    .question {
+      margin-top: -15px;
+      z-index: 8;
+      text-align: center;
+      animation: fadeUp 1.2s ease forwards;
+    }
+
+    .question h1 {
+      font-size: clamp(24px, 7vw, 46px);
+      margin-bottom: 18px;
+      text-shadow: 0 0 18px #ff4bab;
+    }
+
+    .buttons {
+      position: relative;
+      height: 92px;
+      width: min(92vw, 420px);
+      margin: 0 auto;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 15px 34px;
+      border-radius: 999px;
+      color: white;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      transition: 0.25s ease;
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.26);
+    }
+
+    #yesBtn {
+      position: absolute;
+      left: 42px;
+      top: 20px;
+      background: linear-gradient(135deg, #ff2d95, #ff75c8, #ffb3dd);
+      box-shadow: 0 0 20px rgba(255, 67, 169, 0.7);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.08) translateY(-3px);
+    }
+
+    #noBtn {
+      position: absolute;
+      right: 42px;
+      top: 20px;
+      background: linear-gradient(135deg, #3b3b56, #17172a);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .surprise {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #ff8ed4 0%, #ff3fa5 36%, #2a0035 100%);
+      overflow: hidden;
+    }
+
+    .surprise.show {
+      display: grid;
+      animation: popPage 0.7s ease forwards;
+    }
+
+    @keyframes popPage {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card {
+      width: min(92vw, 720px);
+      padding: 34px 24px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.32);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.32);
+      animation: happyBounce 1.5s ease-in-out infinite;
+    }
+
+    @keyframes happyBounce {
+      0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+      50% { transform: translateY(-10px) rotate(0.5deg); }
+    }
+
+    .card h2 {
+      font-size: clamp(34px, 10vw, 72px);
+      margin-bottom: 12px;
+      text-shadow: 0 0 20px white;
+    }
+
+    .card p {
+      font-size: clamp(18px, 5vw, 30px);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .heart-rain {
+      position: fixed;
+      top: -30px;
+      font-size: 24px;
+      animation: fall linear forwards;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      #heart3d {
+        height: 440px;
+      }
+
+      .thu {
+        font-size: 8px;
+      }
+
+      #yesBtn { left: 22px; }
+      #noBtn { right: 22px; }
+      button { padding: 13px 26px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ticker">
+    <span>Trâm ơi anh bảo Trâm này
+Lòng anh đã trót đong đầy yêu thương.
+Chẳng mong đi khắp bốn phương
+Chỉ mong được mãi chung đường với em</span>
+  </div>
+
+  <main class="page">
+    <div class="soft-light"></div>
+    <div id="heart3d"></div>
+
+    <section class="question">
+      <h1>TRÂM làm người yêu anh nha? </h1>
+      <div class="buttons" id="buttonBox">
+        <button id="yesBtn">Có 💗</button>
+        <button id="noBtn">Không 😝</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="surprise" id="surprisePage">
+    <div class="card">
+      <h2>YEAHHH! </h2>
+      <p>TRÂM đã đồng ý rồi <br>Anh vui muốn bay khỏi Trái Đất luôn á</p>
+    </div>
+  </section>
+
+  <script>
+    // DÁN WEBHOOK DISCORD CỦA MÀY VÀO ĐÂY.
+    // Ví dụ: const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/....";
+    const DISCORD_WEBHOOK_URL = " https://discord.com/api/webhooks/1474805932507795476/eFa__leT-YvxhU3xifAP_JhaYEU_T9jQP92QP7xfcixX9S7Bz5lQpYdgc3akWrrRJsd7";
+
+    const heart = document.getElementById('heart3d');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const surprisePage = document.getElementById('surprisePage');
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createHeartText() {
+      const total = window.innerWidth < 520 ? 900 : 1450;
+      const scale = window.innerWidth < 520 ? 10.5 : 13.5;
+
+      for (let i = 0; i < total; i++) {
+        const t = random(0, Math.PI * 2);
+        const layer = random(-1, 1);
+        const r = Math.sqrt(Math.random());
+
+        // Công thức trái tim 2D + thêm chiều sâu Z để nhìn như 3D.
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+        const x = hx * scale * r;
+        const y = hy * scale * r;
+        const z = layer * 150 * (1 - Math.abs(r - 0.45));
+
+        const span = document.createElement('span');
+        span.className = 'thu';
+        span.textContent = 'TRÂM';
+        span.style.setProperty('--x', `${x}px`);
+        span.style.setProperty('--y', `${y}px`);
+        span.style.setProperty('--z', `${z}px`);
+        span.style.setProperty('--sx', `${random(-window.innerWidth, window.innerWidth)}px`);
+        span.style.setProperty('--sy', `${random(180, window.innerHeight)}px`);
+        span.style.setProperty('--sz', `${random(-900, 900)}px`);
+        span.style.setProperty('--rx', `${random(-45, 45)}deg`);
+        span.style.setProperty('--ry', `${random(-45, 45)}deg`);
+        span.style.setProperty('--s', `${random(0.78, 1.24)}`);
+        span.style.animationDelay = `${random(0, 2.8)}s, ${random(0, 2)}s`;
+        heart.appendChild(span);
+      }
+    }
+
+    function moveNoButton() {
+      const padding = 12;
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const maxX = window.innerWidth - btnW - padding;
+      const maxY = window.innerHeight - btnH - padding;
+      const minY = 72;
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = `${random(padding, maxX)}px`;
+      noBtn.style.top = `${random(minY, maxY)}px`;
+      noBtn.style.right = 'auto';
+      noBtn.style.transform = `rotate(${random(-18, 18)}deg) scale(${random(0.92, 1.08)})`;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    async function sendDiscordResult() {
+      if (!DISCORD_WEBHOOK_URL) return;
+
+      const payload = {
+        username: 'PHUCMAX Love Bot',
+        avatar_url: 'https://cdn-icons-png.flaticon.com/512/833/833472.png',
+        embeds: [
+          {
+            title: 'TRÂM đã đồng ý!',
+            description: 'Kết quả: TRÂMa đại ca ',
+            color: 16724940,
+            fields: [
+              { name: 'Thời gian', value: new Date().toLocaleString('vi-VN'), inline: true },
+              { name: 'Thiết bị', value: navigator.userAgent.slice(0, 900), inline: false }
+            ]
+          }
+        ]
+      };
+
+      try {
+        await fetch(DISCORD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.log('Không gửi được webhook:', err);
+      }
+    }
+
+    function heartRain() {
+      const item = document.createElement('div');
+      item.className = 'heart-rain';
+      item.textContent = ['💗', '', '', '', ''][Math.floor(Math.random() * 5)];
+      item.style.left = random(0, 100) + 'vw';
+      item.style.animationDuration = random(2.2, 5) + 's';
+      item.style.fontSize = random(18, 38) + 'px';
+      document.body.appendChild(item);
+      setTimeout(() => item.remove(), 5200);
+    }
+
+    yesBtn.addEventListener('click', async () => {
+      surprisePage.classList.add('show');
+      setInterval(heartRain, 80);
+      await sendDiscordResult();
+    });
+
+    createHeartText();
+
+    window.addEventListener('resize', () => {
+      heart.innerHTML = '';
+      createHeartText();
+    });
+  </script>
+</body>
+</html>
